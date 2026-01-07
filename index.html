@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orlando Home Guest Information Channel</title>
+    <!-- NO <meta http-equiv="refresh"> anymore, JavaScript handles cycling -->
+    <style>
+        /* Basic styling for the entire page */
+        body {
+            font-family: 'FreeMono', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #080820; /* Deep Navy Blue */
+            color: #fff; /* White text */
+            text-align: center;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            min-height: 100vh;
+            box-sizing: border-box;
+            overflow-y: auto; /* Allow the main page to scroll */
+        }
+
+        /* Main title for the page */
+        h1 {
+            font-size: 3.5em;
+            color: #87CEEB; /* Sky Blue */
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        /* Style for time and weather display in the header */
+        .info-header {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            color: #f0f0f0; /* Off-white */
+            flex-wrap: wrap;
+        }
+
+
+/* Forecast specific styling */
+.forecast-container {
+    display: flex;
+    justify-content: space-around;
+    width: 100%;
+    gap: 10px;
+    margin-top: 20px;
+}
+.forecast-card {
+    background-color: #2a2a50;
+    padding: 15px;
+    border-radius: 10px;
+    text-align: center;
+    flex: 1;
+}
+.forecast-card h3 {
+    font-size: 1.2em;
+    margin-bottom: 10px;
+    color: #87CEEB;
+}
+.forecast-card .forecast-temp {
+    font-size: 1.8em;
+    font-weight: bold;
+}
+.forecast-card img {
+    width: 60px;
+    height: 60px;
+}
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .info-item img {
+            width: 40px;
+            height: 40px;
+        }
+
+        /* Style for the "Last updated" timestamp */
+        #last-updated {
+            font-size: 1.2em;
+            color: #ccc; /* Light gray */
+            margin-bottom: 30px;
+        }
+
+        /* Main content display area - now full-width for each slide */
+        #main-content-display {
+            background-color: #1a1a40; /* Slightly lighter dark blue */
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+            width: 90%; /* Responsive width */
+            max-width: 900px; /* Max width for content */
+            min-height: 400px; /* Ensure a minimum height */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            text-align: left; /* Default text align */
+            overflow-y: auto; /* Allow content inside to scroll if needed */
+        }
+
+        /* Park specific styling within the main display */
+        .park-title {
+            font-size: 2.8em;
+            color: #FFFFFF; /* White */
+            margin-top: 0;
+            margin-bottom: 25px;
+            text-align: center;
+            border-bottom: 2px solid #444466; /* Darker subtle blue-gray */
+            padding-bottom: 10px;
+            width: 100%; /* Ensure title takes full width */
+        }
+
+
+        /* Styling for each "land" section within a park - now used for subtle grouping */
+        .land-section {
+            margin-top: 20px;
+            text-align: left;
+            width: 100%; /* Take full width of parent */
+        }
+
+        /* Name of each land - REMOVED VISUALLY */
+        /* .land-name is kept in JS for data structure but its visual output is removed */
+        /* If you want a subtle separator without text, you could add a border-top here */
+
+        /* List of rides within each land */
+        .ride-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            width: 100%;
+        }
+
+        /* Individual ride item styling */
+        .ride-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #2a2a50; /* Darker subtle blue-gray */
+            font-size: 1.5em;
+        }
+
+        .ride-item:last-child {
+            border-bottom: none;
+        }
+
+        .ride-name {
+            flex-grow: 1;
+            text-align: left;
+            margin-right: 15px;
+        }
+
+        .wait-time {
+            font-weight: bold;
+            color: #A0D8F0; /* Light Blue */
+            white-space: nowrap;
+        }
+
+        .status-closed {
+            color: #ff6666; /* Red (kept for clarity of status) */
+            font-style: italic;
+        }
+        .status-down {
+            color: #ff9933; /* Orange (kept for clarity of status) */
+            font-style: italic;
+        }
+        .status-unknown {
+             color: #aaaaaa; /* Gray */
+             font-style: italic;
+        }
+
+        .reservation-available {
+            font-size: 0.7em;
+            color: #A0D8F0; /* Light Blue */
+            margin-left: 10px;
+        }
+
+        /* Full screen weather display */
+        .weather-fullscreen {
+            text-align: center;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            width: 100%;
+        }
+        .weather-fullscreen h2 {
+            font-size: 3.5em;
+            color: #87CEEB; /* Sky Blue */
+            margin-bottom: 10px;
+        }
+        .weather-fullscreen .temp {
+            font-size: 6em;
+            font-weight: bold;
+            color: #FFFFFF; /* White */
+        }
+        .weather-fullscreen .description {
+            font-size: 3em;
+            color: #e0e0e0; /* Off-white */
+        }
+        .weather-fullscreen .weather-icon {
+            width: 150px;
+            height: 150px;
+        }
+
+        /* Bulletin page styling */
+        .bulletin-page {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: left;
+            height: 100%;
+            width: 100%;
+            gap: 20px;
+        }
+        .bulletin-page h2 {
+            font-size: 3em;
+            color: #87CEEB; /* White */
+            margin-bottom: 15px;
+        }
+        .bulletin-page p {
+            font-size: 1.8em;
+            line-height: 1.4;
+            max-width: 80%;
+        }
+
+
+        /* Attribution for Queue-times.com */
+        .power-by {
+            font-size: 0.9em;
+            margin-top: 30px;
+            color: #888;
+        }
+        .power-by a {
+            color: #87CEEB; /* Sky Blue */
+            text-decoration: none;
+        }
+        .power-by a:hover {
+            text-decoration: underline;
+        }
+
+        /* Audio prompt */
+        #audio-prompt {
+            margin-top: 20px;
+            font-size: 1.2em;
+            color: #f0f0f0;
+        }
+        #play-music-button {
+            background-color: #87CEEB; /* Sky Blue */
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            margin-top: 10px;
+        }
+        #play-music-button:hover {
+            background-color: #005f77; /* Darker blue on hover */
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.5em;
+            }
+            .info-header {
+                font-size: 1.2em;
+                gap: 20px;
+            }
+            .info-item img {
+                width: 30px;
+                height: 30px;
+            }
+            #main-content-display {
+                padding: 20px;
+                min-height: 300px;
+            }
+            .park-title {
+                font-size: 2em;
+            }
+            .land-name {
+                font-size: 1.6em;
+            }
+            .ride-item {
+                font-size: 1.2em;
+            }
+            .weather-fullscreen h2 {
+                font-size: 2.5em;
+            }
+            .weather-fullscreen .temp {
+                font-size: 4em;
+            }
+            .weather-fullscreen .description {
+                font-size: 2em;
+            }
+            .weather-fullscreen .weather-icon {
+                width: 100px;
+                height: 100px;
+            }
+            .bulletin-page h2 {
+                font-size: 2em;
+            }
+            .bulletin-page p {
+                font-size: 1.4em;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+            h1 {
+                font-size: 2em;
+            }
+            .info-header {
+                font-size: 1em;
+                flex-direction: column;
+                gap: 10px;
+            }
+            .info-item img {
+                width: 25px;
+                height: 25px;
+            }
+            #main-content-display {
+                padding: 15px;
+                min-height: 250px;
+            }
+            .park-title {
+                font-size: 1.8em;
+            }
+            .land-name {
+                font-size: 1.4em;
+            }
+            .ride-item {
+                font-size: 1em;
+                padding: 8px 0;
+            }
+            #last-updated {
+                font-size: 1em;
+            }
+            .power-by {
+                font-size: 0.8em;
+                margin-top: 20px;
+            }
+            .weather-fullscreen h2 {
+                font-size: 2em;
+            }
+            .weather-fullscreen .temp {
+                font-size: 3em;
+            }
+            .weather-fullscreen .description {
+                font-size: 1.5em;
+            }
+            .weather-fullscreen .weather-icon {
+                width: 80px;
+                height: 80px;
+            }
+            .bulletin-page h2 {
+                font-size: 1.8em;
+            }
+            .bulletin-page p {
+                font-size: 1.2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1>Orlando Home Guest Information Channel</h1>
+
+    <div class="info-header">
+        <div id="current-time" class="info-item"></div>
+        <div id="weather-info" class="info-item"></div>
+    </div>
+
+    <div id="last-updated">Loading...</div>
+
+    <div id="main-content-display">
+        <!-- Content will be dynamically loaded here (park times, weather, bulletins) -->
+        <p>Initializing display...</p>
+    </div>
+
+    <div id="audio-prompt" style="display: none;">
+        <button id="play-music-button">Play Background Music</button>
+    </div>
+
+    <!-- Audio element for background music -->
+    <audio id="background-music" loop>
+        <!--
+        IMPORTANT: Due to security and content restrictions,
+        external audio file URLs are NOT allowed.
+        You must place a local smooth jazz MP3 file
+        (e.g., 'smooth_jazz.mp3') in the same directory as this HTML file
+        and uncomment the <source> tag below to play local music.
+        -->
+        <source src="smooth_jazz.mp3" type="audio/mpeg">
+        Your browser does not support the audio element.
+    </audio>
+
+      <script>
+        // IMPORTANT: Replace 'YOUR_OPENWEATHERMAP_API_KEY' with your actual API key.
+        // You can get one for free at https://openweathermap.org/api
+        const OPENWEATHERMAP_API_KEY = '0c19743884011760581b418bacbbd610';
+        const WEATHER_CITY = 'Kissimmee';
+        const WEATHER_STATE_CODE = 'FL'; // Florida state code
+        const WEATHER_COUNTRY_CODE = 'US'; // United States country code
+
+
+// New URL for 5-day forecast
+const FORECAST_URL = `https://api.openweathermap.org/data/2.5/forecast?q=${WEATHER_CITY},${WEATHER_STATE_CODE},${WEATHER_COUNTRY_CODE}&appid=${OPENWEATHERMAP_API_KEY}&units=imperial`;
+
+let currentForecastData = null;
+
+
+// Map of park names to their desired rides for filtering
+        const DESIRED_RIDES_MAP = {
+            "Magic Kingdom": ["Jungle Cruise", "Pirates of the Caribbean", "Peter Pan's Flight", "Seven Dwarfs Mine Train", "The Barnstormer", "Big Thunder Mountain Railroad", "Tiana's Bayou Adventure", "Haunted Mansion", "Buzz Lightyear's Space Ranger Spin", "Space Mountain", "TRON Lightcycle / Run"],
+            "EPCOT": [ "Journey Into Imagination With Figment",
+"Spaceship Earth",
+"Guardians of the Galaxy: Cosmic Rewind",
+"Mission: SPACE",
+"Test Track",
+"Living with the Land",
+"Soarin' Around the World",
+"Frozen Ever After",
+"Gran Fiesta Tour Starring The Three Caballeros",
+"Remy's Ratatouille Adventure",
+            ],
+            "Hollywood Studios": [
+"Star Tours – The Adventures Continue",
+"Mickey & Minnie's Runaway Railway",
+"Toy Story Mania!",
+"Millennium Falcon: Smugglers Run",
+"Star Wars: Rise of the Resistance",
+"Rock 'n' Roller Coaster Starring Aerosmith",
+"The Twilight Zone Tower of Terror™",
+"Slinky Dog Dash"
+            ],
+            "Animal Kingdom": [
+"Kilimanjaro Safaris",
+"Expedition Everest - Legend of the Forbidden Mountain",
+"DINOSAUR",
+"Avatar Flight of Passage",
+"Na'vi River Journey"
+            ],
+            "Universal Studios Florida": [
+"Trolls Trollercoaster",
+"E.T. Adventure™",
+"Revenge of the Mummy™",
+"TRANSFORMERS™: The Ride-3D",
+"Harry Potter and the Escape from Gringotts™",
+"Hogwarts™ Express - King's Cross Station",
+"MEN IN BLACK™ Alien Attack!™",
+"The Simpsons Ride™"
+            ],
+            "Islands Of Adventure": ["Jurassic Park River Adventure™", "Jurassic World VelociCoaster", "Pteranodon Flyers™", "The Amazing Adventures of Spider-Man®", "The Incredible Hulk Coaster®", "The Cat in The Hat™", "Hagrid's Magical Creatures Motorbike Adventure™", "Harry Potter and the Forbidden Journey™", "Hogwarts™ Express - Hogsmeade™ Station"],
+            "Epic Universe": ["Stardust Racers", "Curse of the Werewolf", "Monsters Unchained: The Frankenstein Experiment", "Dragon Racer's Rally", "Fyre Drill", "Hiccup Wing Glider", "Mario Kart™: Bowser's Challenge", "Mine-Cart Madness™", "Yoshi's Adventure™", "The Wizarding World of Harry Potter — Ministry of Magic"],
+
+            "SeaWorld Orlando": ["Journey to Atlantis", "Kraken®", "Mako®", "Ice Breaker", "Pipeline: The Surf Coaster", "Manta", "Slimey's Slider", "Super Grover's Box Car Derby"],
+        };
+
+        // Configuration for all parks to cycle through (Queue-times.com IDs)
+        // Check https://queue-times.com/parks.json for updated IDs if needed
+        const PARK_LIST = [
+            { id: 6, name: "Magic Kingdom" },
+            { id: 5, name: "EPCOT" },
+            { id: 7, name: "Hollywood Studios" },
+            { id: 8, name: "Animal Kingdom" },
+            { id: 65, name: "Universal Studios Florida" },
+            { id: 64, name: "Islands Of Adventure" },
+            { id: 334, name: "Epic Universe" }, // Queue-times.com ID for Epic Universe
+            { id: 21, name: "SeaWorld Orlando" }
+        ];
+
+        // Custom bulletin content (HTML strings)
+        const BULLETIN_PAGES = [
+`<h2>Welcome!</h2><p>We all hope you enjoy your stay.<br><center><img src=1.png></center></p>`,            
+        ];
+
+        // Base URL for Queue-times.com API
+        const QUEUE_TIMES_BASE_URL = 'https://queue-times.com/parks/';
+        // CORS proxy to bypass potential cross-origin restrictions
+        const PROXY_URL = 'https://api.allorigins.win/get?url=';
+
+        // OpenWeatherMap API endpoint for current weather
+        const OPENWEATHERMAP_URL = `https://api.openweathermap.org/data/2.5/weather?q=${WEATHER_CITY},${WEATHER_STATE_CODE},${WEATHER_COUNTRY_CODE}&appid=${OPENWEATHERMAP_API_KEY}&units=imperial`; // units=imperial for Fahrenheit
+
+        // Get references to general HTML elements
+        const mainContentDisplay = document.getElementById('main-content-display');
+        const lastUpdatedElement = document.getElementById('last-updated');
+        const currentTimeElement = document.getElementById('current-time');
+        const weatherInfoElement = document.getElementById('weather-info');
+        const backgroundMusic = document.getElementById('background-music');
+        const playMusicButton = document.getElementById('play-music-button');
+        const audioPrompt = document.getElementById('audio-prompt');
+
+        // Cycle state variables
+        let currentSlideIndex = 0;
+        let currentParkIndex = 0;
+        let currentBulletinIndex = 0;
+        const CYCLE_DURATION = 10000; // 10 seconds per slide
+
+        // Store fetched weather data to avoid re-fetching on every cycle
+        let currentWeatherData = null;
+
+        /**
+         * Asynchronously fetches wait times for a specific park.
+         * @param {number} parkId - The ID of the park to fetch data for.
+         * @param {string} parkName - The display name of the park.
+         */
+        async function fetchParkWaitTimes(parkId, parkName) {
+            mainContentDisplay.innerHTML = `
+                <h2 class="park-title">${parkName}</h2>
+                <div class="rides-container">
+                    <p>Fetching wait times...</p>
+                </div>
+            `;
+            const ridesContainer = mainContentDisplay.querySelector('.rides-container');
+
+            if (parkId === null || parkId === undefined) { // Handle Epic Universe placeholder and any missing IDs
+                ridesContainer.innerHTML = `<p style="font-size:1.5em; text-align:center;">This park is not yet open or its data is unavailable. Stay tuned for updates!</p>`;
+                return;
+            }
+
+            try {
+                const dataUrl = `${QUEUE_TIMES_BASE_URL}${parkId}/queue_times.json`;
+                const apiUrl = `${PROXY_URL}${encodeURIComponent(dataUrl)}`;
+
+                const response = await fetch(apiUrl);
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const proxyData = await response.json();
+                const data = JSON.parse(proxyData.contents);
+
+                console.log(`Fetched data for ${parkName}:`, data);
+
+                // Pass the desired rides for this specific park to displayWaitTimes
+                const desiredRidesForPark = DESIRED_RIDES_MAP[parkName] || [];
+                displayWaitTimes(data, ridesContainer, desiredRidesForPark, parkName); // Pass desiredRides and parkName
+            } catch (error) {
+                console.error(`Could not fetch ${parkName} wait times:`, error);
+                ridesContainer.innerHTML = `<p class='status-closed'>Error loading wait times for ${parkName}.</p>`;
+            }
+        }
+
+        /**
+         * Renders the fetched wait time data into a specified HTML container,
+         * filtering by desired rides if provided.
+         * @param {object} data - The JSON data received from the Queue-times API.
+         * @param {HTMLElement} container - The HTML element where the rides should be displayed.
+         * @param {Array<string>} desiredRides - An array of ride names to filter by.
+         * @param {string} parkName - The name of the park (for filtering purposes).
+         */
+        function displayWaitTimes(data, container, desiredRides = [], parkName = "") {
+            container.innerHTML = ''; // Clear previous content
+
+            let ridesToProcess = [];
+            if (data.lands && data.lands.length > 0) {
+                // If using land structure, flatten all rides from all lands into one array
+                data.lands.forEach(land => {
+                    if (land.rides && land.rides.length > 0) {
+                        ridesToProcess = ridesToProcess.concat(land.rides);
+                    }
+                });
+            } else if (data.rides && data.rides.length > 0) {
+                ridesToProcess = data.rides; // If flat rides array, use directly
+            }
+
+            let ridesFound = 0; // Track if any desired rides are found
+
+            // Apply filter if desiredRides array is not empty
+            const currentParkFilteredRides = desiredRides.length > 0
+                ? ridesToProcess.filter(ride => desiredRides.includes(ride.name))
+                : ridesToProcess; // If no desired rides specified, show all
+
+            if (currentParkFilteredRides.length === 0) {
+                // Display message if no desired rides are found
+                if (desiredRides.length > 0) {
+                     container.innerHTML = `<p style='font-size:1.5em; text-align:center;'>No specified rides currently listed or available for ${parkName}.</p>`;
+                } else {
+                     container.innerHTML = `<p style='font-size:1.5em; text-align:center;'>No ride data available for ${parkName}.</p>`;
+                }
+                return;
+            }
+
+            ridesFound += currentParkFilteredRides.length;
+
+            const rideList = document.createElement('ul');
+            rideList.classList.add('ride-list');
+
+            currentParkFilteredRides.sort((a, b) => {
+                if (a.is_open === b.is_open) {
+                    if (a.is_open) {
+                        if (a.wait_time === b.wait_time) {
+                            return a.name.localeCompare(b.name);
+                        }
+                        return a.wait_time - b.wait_time;
+                    } else {
+                        return a.name.localeCompare(b.name);
+                    }
+                }
+                return a.is_open ? -1 : 1;
+            });
+
+            currentParkFilteredRides.forEach(ride => {
+                const rideItem = document.createElement('li');
+                rideItem.classList.add('ride-item');
+
+                const rideName = document.createElement('span');
+                rideName.classList.add('ride-name');
+                rideName.textContent = ride.name;
+                rideItem.appendChild(rideName);
+
+                const waitTime = document.createElement('span');
+                waitTime.classList.add('wait-time');
+
+                if (ride.is_open) {
+                    waitTime.textContent = `${ride.wait_time} mins`;
+                } else {
+                    if (ride.status === 'CLOSED') {
+                        waitTime.textContent = 'Closed';
+                        waitTime.classList.add('status-closed');
+                    } else if (ride.status === 'DOWN') {
+                        waitTime.textContent = 'Down';
+                        waitTime.classList.add('status-down');
+                    } else {
+                        waitTime.textContent = 'N/A';
+                        waitTime.classList.add('status-unknown');
+                    }
+                }
+                rideItem.appendChild(waitTime);
+
+                if (ride.is_open && ride.has_reservation) {
+                    const reservationInfo = document.createElement('span');
+                    reservationInfo.classList.add('reservation-available');
+                    if (ride.reservation_start && ride.reservation_end) {
+                        const start = new Date(ride.reservation_start);
+                        const end = new Date(ride.reservation_end);
+                        reservationInfo.textContent = ` (Slots: ${start.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} - ${end.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })})`;
+                    } else {
+                        reservationInfo.textContent = ` (Virtual Queue)`;
+                    }
+                    rideItem.appendChild(reservationInfo);
+                }
+                rideList.appendChild(rideItem);
+            });
+            container.appendChild(rideList);
+        }
+
+        /**
+         * Updates the "Last updated" text with the current local time.
+         */
+        function updateLastUpdated() {
+            const now = new Date();
+            lastUpdatedElement.innerText = `Last updated: ${now.toLocaleTimeString()}`;
+        }
+
+        /**
+         * Fetches live weather data from OpenWeatherMap and stores it.
+         */
+        async function fetchWeatherData() {
+            if (OPENWEATHERMAP_API_KEY === 'YOUR_OPENWEATHERMAP_API_KEY' || !OPENWEATHERMAP_API_KEY) {
+                weatherInfoElement.innerHTML = `<span>Weather: API Key Missing!</span>`;
+                console.warn("OpenWeatherMap API Key is not set. Weather data cannot be fetched.");
+                currentWeatherData = null; // Ensure previous data is cleared if API key is invalid
+                return;
+            }
+
+            try {
+                const response = await fetch(OPENWEATHERMAP_URL);
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                const data = await response.json();
+                console.log("Fetched Weather data:", data);
+                currentWeatherData = data; // Store for full-screen display
+
+                // Update small header weather info
+                const temperature = Math.round(data.main.temp);
+                const description = data.weather[0].description;
+                const iconCode = data.weather[0].icon;
+                const iconUrl = `http://openweathermap.org/img/wn/${iconCode}.png`;
+                weatherInfoElement.innerHTML = `
+                    <img src="${iconUrl}" alt="${description}" onerror="this.onerror=null; this.src='https://placehold.co/40x40/333/FFF?text=Icon';">
+                    <span>${temperature}°F, ${description}</span>
+                `;
+            } catch (error) {
+                console.error("Could not fetch weather data:", error);
+                weatherInfoElement.innerHTML = `<span>Weather: N/A</span>`;
+                currentWeatherData = null;
+            }
+        }
+
+        /**
+         * Displays the current weather information in full screen.
+         */
+        function displayFullScreenWeather() {
+            mainContentDisplay.innerHTML = ''; // Clear previous content
+            if (!currentWeatherData) {
+                mainContentDisplay.innerHTML = `<p class='status-closed weather-fullscreen' style="font-size:2em;">Could not load weather data.</p>`;
+                return;
+            }
+
+            const temperature = Math.round(currentWeatherData.main.temp);
+            const description = currentWeatherData.weather[0].description;
+            const iconCode = currentWeatherData.weather[0].icon;
+            const iconUrl = `http://openweathermap.org/img/wn/${iconCode}@4x.png`; // Use @4x for larger icon
+
+            mainContentDisplay.innerHTML = `
+                <div class="weather-fullscreen">
+                    <h2>Current Weather</h2>
+                    <img src="${iconUrl}" alt="${description}" class="weather-icon" onerror="this.onerror=null; this.src='https://placehold.co/150x150/333/FFF?text=Icon';">
+                    <div class="temp">${temperature}°F</div>
+                    <div class="description">${description}</div>
+                </div>
+            `;
+        }
+
+
+/**
+ * Fetches 5-day forecast data
+ */
+async function fetchForecastData() {
+    try {
+        const response = await fetch(FORECAST_URL);
+        if (!response.ok) throw new Error("Forecast fetch failed");
+        const data = await response.json();
+        // The API returns data every 3 hours; we filter for one entry per day (approx noon)
+        currentForecastData = data.list.filter(item => item.dt_txt.includes("12:00:00"));
+    } catch (error) {
+        console.error("Error fetching forecast:", error);
+    }
+}
+
+/**
+ * Displays the 5-day forecast slide
+ */
+function displayForecastSlide() {
+    mainContentDisplay.innerHTML = `<h2 class="park-title">5-Day Forecast</h2><div class="forecast-container"></div>`;
+    const container = mainContentDisplay.querySelector('.forecast-container');
+
+    if (!currentForecastData) {
+        container.innerHTML = `<p>Forecast unavailable.</p>`;
+        return;
+    }
+
+    currentForecastData.forEach(day => {
+        const date = new Date(day.dt * 1000);
+        const dayName = date.toLocaleDateString([], { weekday: 'short' });
+        const iconUrl = `http://openweathermap.org/img/wn/${day.weather[0].icon}@2x.png`;
+
+        const card = document.createElement('div');
+        card.classList.add('forecast-card');
+        card.innerHTML = `
+            <h3>${dayName}</h3>
+            <img src="${iconUrl}" alt="${day.weather[0].description}">
+            <div class="forecast-temp">${Math.round(day.main.temp)}°F</div>
+            <div style="font-size: 0.9em; color: #ccc;">${day.weather[0].main}</div>
+        `;
+        container.appendChild(card);
+    });
+}
+
+        /**
+         * Displays a custom bulletin page.
+         * @param {number} index - The index of the bulletin page to display.
+         */
+        function displayBulletin(index) {
+            mainContentDisplay.innerHTML = `
+                <div class="bulletin-page">
+                    <h2>${BULLETIN_PAGES[index].split('<h2>')[1].split('</h2>')[0]}</h2>
+                    <p>${BULLETIN_PAGES[index].split('<p>')[1].split('</p>')[0]}</p>
+                </div>
+            `;
+        }
+
+        /**
+         * Cycles through the different content slides (parks, weather, bulletins).
+         */
+  
+
+// Update showNextSlide to include the new forecast slide
+function showNextSlide() {
+    const totalParks = PARK_LIST.length;
+    const totalBulletins = BULLETIN_PAGES.length;
+    
+    // Indices
+    const weatherSlideIndex = totalParks;
+    const forecastSlideIndex = totalParks + 1; // New Forecast Slide
+    const firstBulletinIndex = totalParks + 2;
+
+    if (currentSlideIndex < totalParks) {
+        const park = PARK_LIST[currentParkIndex];
+        fetchParkWaitTimes(park.id, park.name);
+        currentParkIndex = (currentParkIndex + 1) % totalParks;
+    } else if (currentSlideIndex === weatherSlideIndex) {
+        displayFullScreenWeather();
+    } else if (currentSlideIndex === forecastSlideIndex) {
+        displayForecastSlide(); // Show the new slide
+    } else {
+        displayBulletin(currentBulletinIndex);
+        currentBulletinIndex = (currentBulletinIndex + 1) % totalBulletins;
+    }
+
+    // Adjust total slides in the modulo: totalParks + 2 (weather + forecast) + totalBulletins
+    currentSlideIndex = (currentSlideIndex + 1) % (totalParks + 2 + totalBulletins);
+
+    if (currentSlideIndex === 0) {
+        fetchWeatherData();
+        fetchForecastData(); // Refresh forecast at start of cycle
+    }
+    updateLastUpdated();
+}
+
+
+
+        /**
+         * Updates the current time displayed on the page.
+         */
+        function updateCurrentTime() {
+            const now = new Date();
+            currentTimeElement.innerText = `Current Time: ${now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+        }
+
+        // --- Audio Control ---
+        // Function to attempt playing audio
+        function playBackgroundMusic() {
+            if (backgroundMusic && backgroundMusic.paused) {
+                const audioSource = backgroundMusic.querySelector('source');
+                if (audioSource && audioSource.src) {
+                    // Set random start time if audio metadata is loaded
+                    if (backgroundMusic.readyState >= 2) { // HAVE_CURRENT_DATA or more
+                        const randomTime = Math.random() * backgroundMusic.duration;
+                        backgroundMusic.currentTime = randomTime;
+                        console.log(`Starting music at random time: ${randomTime.toFixed(2)} seconds`);
+                    } else {
+                        console.log("Audio metadata not yet loaded, playing from beginning.");
+                    }
+
+                    backgroundMusic.play().then(() => {
+                        console.log("Music started playing.");
+                        audioPrompt.style.display = 'none'; // Hide button after play
+                    }).catch(error => {
+                        console.error("Error playing music:", error);
+                        // User interaction required error often indicates autoplay blocked
+                        if (error.name === "NotAllowedError") {
+                             alert("Autoplay prevented. Please click the button again to play music.");
+                        } else {
+                            alert("Could not play music. Check console for details.");
+                        }
+                        audioPrompt.style.display = 'block'; // Show button if play failed
+                    });
+                } else {
+                     alert("No audio source defined. Please uncomment and specify a local MP3 file in the HTML <audio> tag's <source> element.");
+                     audioPrompt.style.display = 'block';
+                }
+            }
+        }
+
+        // --- Initial Execution and Periodic Updates ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // Initial fetches
+            fetchWeatherData(); // Get initial weather data
+            updateCurrentTime(); // Set initial time
+
+            // Start the cycling display
+            showNextSlide(); // Show the first slide immediately
+            setInterval(showNextSlide, CYCLE_DURATION); // Then cycle every 10 seconds
+
+            // Update header time every minute
+            setInterval(updateCurrentTime, 60000);
+
+            // Re-fetch header weather data every 10 minutes (for the small display and currentWeatherData variable)
+            setInterval(fetchWeatherData, 600000);
+
+            // Display audio prompt if music not playing (after a short delay to allow background processes)
+            // Listen for 'canplaythrough' event which means audio metadata (like duration) is loaded.
+            backgroundMusic.addEventListener('canplaythrough', () => {
+                console.log('Audio can play through, duration available.');
+                // Attempt to play if autoplay is allowed (unlikely without user interaction),
+                // otherwise the button will handle it.
+                if (backgroundMusic.paused && audioPrompt.style.display !== 'block') { // Only show prompt if not already shown
+                     // Small delay before showing button to give autoplay a chance (if browser allows)
+                    setTimeout(() => {
+                        if (backgroundMusic.paused) {
+                            audioPrompt.style.display = 'block';
+                        }
+                    }, 500); // Short delay
+                }
+            }, { once: true }); // Only run this listener once
+
+            // Fallback for cases where canplaythrough might not fire immediately or if it errors
+            backgroundMusic.addEventListener('error', (e) => {
+                console.error("Audio loading error:", e);
+                alert("Error loading audio. Please check the audio file path and format.");
+                audioPrompt.style.display = 'block'; // Ensure button is visible on error
+            });
+
+            // If the audio element has no source defined, immediately show the prompt
+            const audioSource = backgroundMusic.querySelector('source');
+            if (!audioSource || !audioSource.src) {
+                audioPrompt.style.display = 'block';
+                alert("No audio source defined. Please uncomment and specify a local MP3 file in the HTML <audio> tag's <source> element.");
+            }
+
+
+            // Add event listener to play music button
+            playMusicButton.addEventListener('click', playBackgroundMusic);
+        });
+    </script>
+</body>
+</html>
